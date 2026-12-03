@@ -139,7 +139,7 @@
     var v = val(r.id, day), std = day === '6', o;
     switch (r.t) {
       case 'engine': return picks(r.id, std ? ['无'].concat(ENG) : ENG, null, v);
-      case 'ring': return picks(r.id, ['2', '3', '4'], ['2 声', '3 声', '4 声'], v);
+      case 'ring': return picks(r.id, ['2', '3', '4', '5'], ['2 声', '3 声', '4 声', '5 声'], v);
       case 'morse':
         if (std) return '<span class="fixed">不闪</span>';
         return sel(r.id, DIG, DIG.map(function (x) { return x + '　' + MORSE_OF[Number(x)]; }), v);

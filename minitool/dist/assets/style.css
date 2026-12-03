@@ -41,6 +41,9 @@ button{font-family:inherit;-webkit-user-select:none;user-select:none}
 .lead{color:var(--mute);margin:4px 0 12px;font-size:14px;line-height:1.5}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
 .warn{color:#e09a4a}
+.alert{margin:0 0 12px;padding:10px 12px;border:2px solid #e09a4a;border-radius:10px;background:rgba(224,154,74,.14);color:#f3d9b5;font-size:14px;line-height:1.55}
+.alert b{display:block;color:#ffb35c;font-size:16px;margin-bottom:2px}
+.alert em{font-style:normal;font-weight:700;color:#ffb35c}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 .btn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:500 16px var(--sans);cursor:pointer;padding:0 14px}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:600}
