@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>暗夜圣光 · 电脑上的手机预览</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#2b2a28;color:#ecebe6;font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 18px;background:#1c1b1a;border-bottom:1px solid #3a3835;position:sticky;top:0;z-index:5}
+  header b{font-size:15px;margin-right:8px}
+  select,button,label{font:inherit;color:#ecebe6}
+  select,button{background:#2e2c2a;border:1px solid #4a4743;border-radius:8px;padding:6px 10px;cursor:pointer}
+  button:hover,select:hover{border-color:#f0b54a}
+  label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .tip{margin-left:auto;color:#9a978f;font-size:12px}
+  #stage{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;padding:24px}
+  .dev{display:flex;flex-direction:column;align-items:center}
+  .dev p{margin:0 0 8px;color:#9a978f;font-size:12px}
+  .phone{position:relative;border-radius:44px;padding:12px;background:#0a0a0a;box-shadow:0 0 0 2px #444,0 30px 60px -20px #000}
+  .screen{position:relative;overflow:hidden;border-radius:32px;background:#121212}
+  .screen iframe{display:block;border:0;width:100%;height:100%}
+  /* fake host chrome drawn over the page, like the full-screen mini-tool container */
+  .sb{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-weight:600;font-size:14px;pointer-events:none;color:#fff}
+  .cap{position:absolute;top:48px;right:10px;width:88px;height:32px;border-radius:16px;background:rgba(80,80,80,.85);display:flex;align-items:center;justify-content:space-around;pointer-events:none}
+  .cap i{font-style:normal;color:#fff;font-size:14px;letter-spacing:2px}
+  .cap span{width:1px;height:16px;background:rgba(255,255,255,.3)}
+  .home{position:absolute;bottom:8px;left:50%;width:120px;height:5px;margin-left:-60px;border-radius:3px;background:rgba(255,255,255,.55);pointer-events:none}
+  .nochrome .sb,.nochrome .cap,.nochrome .home{display:none}
+</style>
+</head>
+<body>
+<header>
+  <b>暗夜圣光 · 手机预览</b>
+  <label>机型
+    <select id="dev">
+      <option value="all">全部机型并排</option>
+      <option value="360x640">小屏安卓 360×640</option>
+      <option value="375x667">iPhone SE 375×667</option>
+      <option value="390x844" selected>iPhone 14 390×844</option>
+      <option value="430x932">大屏 430×932</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="chrome" checked> 显示状态栏和右上角按钮</label>
+  <button type="button" id="reload">刷新（改完代码后点）</button>
+  <span class="tip">读取 dist/index.html · 浏览器里进度不会保存，以真机为准</span>
+</header>
+<div id="stage"></div>
+<script>
+(function () {
+  var SIZES = { '360x640': '小屏安卓', '375x667': 'iPhone SE', '390x844': 'iPhone 14', '430x932': '大屏' };
+  var stage = document.getElementById('stage'), dev = document.getElementById('dev'), chrome = document.getElementById('chrome');
+  function phone(size) {
+    var wh = size.split('x'), w = +wh[0], h = +wh[1];
+    return '<div class="dev"><p>' + SIZES[size] + ' · ' + w + '×' + h + '</p><div class="phone"><div class="screen" style="width:' + w + 'px;height:' + h + 'px">' +
+      '<iframe src="dist/index.html?t=' + Date.now() + '" title="' + SIZES[size] + '"></iframe>' +
+      '<div class="sb"><span>9:41</span><span>●●● 100%</span></div>' +
+      '<div class="cap"><i>···</i><span></span><i>◉</i></div><div class="home"></div></div></div></div>';
+  }
+  function render() {
+    var list = dev.value === 'all' ? Object.keys(SIZES) : [dev.value];
+    stage.innerHTML = list.map(phone).join('');
+    stage.className = chrome.checked ? '' : 'nochrome';
+  }
+  dev.addEventListener('change', render);
+  chrome.addEventListener('change', function () { stage.className = chrome.checked ? '' : 'nochrome'; });
+  document.getElementById('reload').addEventListener('click', render);
+  render();
+}());
+</script>
+</body>
+</html>

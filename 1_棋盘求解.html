@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暗夜圣光棋盘求解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet, nocturnal, a little eerie — like the game's lighthouse puzzle table
+IDEA: a worn wooden game board lit by one candle
+PICTURE: the 4×4 board itself, large, tiles drawn as wood with real pieces
+COLOUR and TYPE: charcoal wood, bone-white pieces, candle amber accent; Noto Serif SC titles
+LAYOUT: modest title, board on top, palette + actions, then the solution list
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#121212);--ink:light-dark(#1b1a18,#ecebe6);--mute:light-dark(#66635c,#9a978f);
+--wood:light-dark(#3a3733,#2a2826);--tile:light-dark(#4a4641,#363330);--tileHi:light-dark(#57534d,#423e3a);--piece:#e9e6df;--acc:#f0b54a;--card:light-dark(#fff,#1c1b1a);--line:light-dark(#d6d3cc,#2e2c2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px) 48px}
+h1{font:600 clamp(26px,5vw,36px)/1.1 "Noto Serif SC",serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:start}
+@media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--wood);border-radius:14px;padding:12px;box-shadow:0 18px 40px -18px #000a,inset 0 1px 0 #fff1;position:relative}
+.coln,.rown{display:grid;color:var(--mute);font-size:13px;text-align:center}
+.coln{grid-template-columns:22px repeat(4,1fr);margin-bottom:4px}
+.grid{display:grid;grid-template-columns:22px repeat(4,1fr);gap:8px;align-items:center}
+.rl{color:var(--mute);font-size:13px;text-align:center}
+.cell{aspect-ratio:1;border:0;border-radius:8px;background:linear-gradient(160deg,var(--tileHi),var(--tile));cursor:pointer;padding:12%;position:relative;transition:transform .12s}
+.cell:hover{transform:translateY(-2px)}
+.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cell.mv{box-shadow:0 0 0 3px var(--acc),0 0 22px var(--acc)}
+.cell svg{width:100%;height:100%;display:block}
+.arrow{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(26px,7vw,42px);color:var(--acc);text-shadow:0 2px 6px #000;pointer-events:none;font-weight:700}
+.side{display:flex;flex-direction:column;gap:12px}
+.pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(min-width:641px){.pal{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pb{min-height:64px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer;font:inherit;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px}
+.pb svg{width:30px;height:30px}.pb .ic{background:#3c3935;border-radius:6px;padding:3px;display:flex}
+.pb[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px "Noto Sans SC",sans-serif;cursor:pointer;padding:0 14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1b1408}
+.btn:focus-visible,.pb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.res{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.res h2{font:600 20px/1.2 "Noto Serif SC",serif;margin:0 0 10px}
+ol{margin:0;padding-left:1.6em}
+ol li{padding:5px 6px;border-radius:6px;cursor:pointer}
+ol li.on{background:color-mix(in srgb,var(--acc) 28%,transparent)}
+.msg{margin:0;color:var(--mute)}
+.play{margin-top:12px}
+code{font-size:13px;overflow-wrap:anywhere}
+.rules{margin-top:18px;font-size:14px;color:var(--mute)}
+.rules summary{cursor:pointer;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>暗夜圣光 · 棋盘求解</h1>
+<p class="sub">先选一种棋子，再点格子放上去；同一格再点一次就清空。摆好后点“求解”。</p>
+
+<div class="stage">
+  <div class="board">
+    <div class="coln"><span></span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="side">
+    <div class="pal" id="pal"></div>
+    <div class="row"><button class="btn pri" id="solve">求解</button></div>
+    <div class="row"><button class="btn" id="clear">清空棋盘</button><button class="btn" id="copy">复制布局</button></div>
+    <p class="hint" id="copied">“复制布局”会把棋盘复制成文字，可以直接粘贴给 Claude。</p>
+  </div>
+</div>
+
+<div class="res" id="res">
+  <h2>解法</h2>
+  <p class="msg" id="msg">还没求解。</p>
+  <ol id="steps"></ol>
+  <div class="row play" id="play" hidden>
+    <button class="btn" id="prev">上一步</button><button class="btn" id="next">下一步</button><button class="btn" id="reset">回到开局</button>
+  </div>
+</div>
+
+<details class="rules"><summary>规则（按攻略整理）</summary>
+<p>固定方块不能动；小山和方块摞只能上下左右移动，一推就滑到底，碰到其他棋子才停下。棋子停下后，看它四周挨着的棋子：小山挨着固定方块，那个方块消失；小山和方块摞挨在一起，两个都消失（不论谁在移动）；其他情况没有变化。目标是清空棋盘。坐标写作（行,列），从左上角数起。</p>
+</details>
+</div>
+
+<script>
+{
+const ICON={
+a:'<svg viewBox="0 0 40 40"><rect x="4" y="6" width="32" height="28" rx="5" fill="#cfcbc3"/><rect x="4" y="6" width="32" height="24" rx="5" fill="#e9e6df"/><circle cx="20" cy="18" r="2.6" fill="#a9a59d"/></svg>',
+b:'<svg viewBox="0 0 40 40"><path d="M20 4 36 34H4Z" fill="#e9e6df"/><path d="M20 4 36 34H20Z" fill="#b9b5ad"/><path d="M20 4 26 16 20 20 14 16Z" fill="#fff" opacity=".55"/></svg>',
+c:'<svg viewBox="0 0 40 40"><rect x="5" y="26" width="30" height="9" rx="2" fill="#bdb9b1"/><rect x="8" y="17" width="25" height="9" rx="2" fill="#d6d2ca"/><rect x="11" y="8" width="20" height="9" rx="2" fill="#f1eee8"/></svg>'};
+const NAME={a:'固定方块',b:'小山',c:'方块摞'};
+const DIRS=[['上',-1,0],['下',1,0],['左',0,-1],['右',0,1]];
+const ARW={上:'↑',下:'↓',左:'←',右:'→'};
+let board={'1,1':'a','1,2':'a','2,2':'a','3,2':'a','3,3':'a','3,4':'a','4,4':'a','1,3':'c','1,4':'c','4,1':'b'};
+let tool='b',sol=null,cur=0,states=[];
+try{const s=localStorage.getItem('ayb');if(s)board=JSON.parse(s)}catch(e){}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('ayb',JSON.stringify(board))}catch(e){}};
+
+function move(s,p,d){
+  const t=s[p];if(!t||t==='a')return null;
+  const n={...s};delete n[p];
+  let [r,c]=p.split(',').map(Number);const [,dr,dc]=d;const r0=r,c0=c;
+  while(r+dr>=1&&r+dr<=4&&c+dc>=1&&c+dc<=4&&!n[(r+dr)+','+(c+dc)]){r+=dr;c+=dc}
+  if(r===r0&&c===c0)return null;
+  const q=r+','+c,nb=DIRS.map(([,x,y])=>(r+x)+','+(c+y)).filter(k=>n[k]);
+  const rm=new Set();
+  if(t==='b'){nb.forEach(k=>{if(n[k]==='a')rm.add(k)});const cs=nb.filter(k=>n[k]==='c');if(cs.length){cs.forEach(k=>rm.add(k));rm.add(q)}}
+  else{const bs=nb.filter(k=>n[k]==='b');if(bs.length){bs.forEach(k=>rm.add(k));rm.add(q)}}
+  n[q]=t;rm.forEach(k=>delete n[k]);return n;
+}
+const key=s=>Object.keys(s).sort().map(k=>k+s[k]).join('|');
+function solve(start){
+  const seen=new Set([key(start)]);let q=[[start,[]]],i=0;
+  while(i<q.length){
+    const [s,path]=q[i++];if(!Object.keys(s).length)return path;
+    if(seen.size>400000)return 'big';
+    for(const p of Object.keys(s)){if(s[p]==='a')continue;
+      for(const d of DIRS){const n=move(s,p,d);if(!n)continue;const k=key(n);if(seen.has(k))continue;seen.add(k);q.push([n,[...path,{p,d:d[0],t:s[p]}]])}}
+  }return null;
+}
+
+function render(){
+  const s=sol?states[cur]:board,nx=sol&&cur<sol.length?sol[cur]:null;
+  let h='';
+  for(let r=1;r<=4;r++){h+=`<span class="rl">${r}</span>`;
+    for(let c=1;c<=4;c++){const k=r+','+c,t=s[k];
+      h+=`<button class="cell${nx&&nx.p===k?' mv':''}" data-k="${k}" aria-label="第${r}行第${c}列 ${t?NAME[t]:'空'}">${t?ICON[t]:''}${nx&&nx.p===k?`<span class="arrow">${ARW[nx.d]}</span>`:''}</button>`}}
+  $('grid').innerHTML=h;
+  $('pal').innerHTML=['a','b','c'].map(t=>`<button class="pb" data-t="${t}" aria-pressed="${tool===t}"><span class="ic">${ICON[t]}</span>${NAME[t]}</button>`).join('')+`<button class="pb" data-t="" aria-pressed="${tool===''}"><span class="ic" style="width:36px;height:36px"></span>橡皮</button>`;
+  [...$('steps').children].forEach((li,i)=>li.classList.toggle('on',i===cur));
+}
+function clearSol(){sol=null;cur=0;$('steps').innerHTML='';$('msg').textContent='棋盘改动了，重新点“求解”。';$('play').hidden=true}
+
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;
+  if(sol){clearSol()}
+  const k=b.dataset.k;if(board[k]===tool||!tool)delete board[k];else board[k]=tool;save();render()});
+$('pal').addEventListener('click',e=>{const b=e.target.closest('.pb');if(!b)return;tool=b.dataset.t;render()});
+$('clear').onclick=()=>{board={};save();clearSol();$('msg').textContent='还没求解。';render()};
+$('copy').onclick=async()=>{
+  const m={a:'a',b:'b',c:'c'};let t='';for(let r=1;r<=4;r++){let l='';for(let c=1;c<=4;c++)l+=(m[board[r+','+c]]||'.')+' ';t+=l.trim()+'\n'}
+  t='暗夜圣光棋盘（a=固定方块 b=小山 c=方块摞 .=空）\n'+t;
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='已复制，可以直接粘贴给 Claude。'}catch(e){$('copied').textContent='复制失败，可以截图这个页面发给 Claude。'}};
+$('solve').onclick=()=>{
+  if(!Object.keys(board).length){$('msg').textContent='棋盘是空的，先摆棋子。';return}
+  $('msg').textContent='正在求解…';
+  setTimeout(()=>{
+    const r=solve(board);
+    if(r==='big'||!r){sol=null;$('steps').innerHTML='';$('play').hidden=true;
+      $('msg').textContent=r?'情况太多没算完，检查一下棋子有没有摆错。':'按这套规则无解，检查一下棋子有没有摆错。';render();return}
+    sol=r;states=[board];r.forEach(st=>states.push(move(states[states.length-1],st.p,DIRS.find(d=>d[0]===st.d))));cur=0;
+    $('msg').textContent=`共 ${r.length} 步。高亮的格子是下一步要推的棋子，箭头是方向。`;
+    $('steps').innerHTML=r.map(st=>{const [a,b]=st.p.split(',');return `<li>${NAME[st.t]}（${a},${b}）往${st.d}</li>`}).join('');
+    $('play').hidden=false;render()},20)};
+$('steps').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;cur=[...$('steps').children].indexOf(li);render()});
+$('next').onclick=()=>{if(sol&&cur<sol.length){cur++;render()}};
+$('prev').onclick=()=>{if(sol&&cur>0){cur--;render()}};
+$('reset').onclick=()=>{cur=0;render()};
+document.addEventListener('keydown',e=>{if(!sol)return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+render();
+}
+</script>
+</body>
+</html>

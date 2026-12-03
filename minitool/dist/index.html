@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>暗夜圣光解谜助手</title>
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<div class="scrim" aria-hidden="true"></div>
+<header class="top">
+  <div class="nav"><span class="lampdot" aria-hidden="true"></span><span class="tt"><small>暗夜圣光</small><b id="top-title">棋盘求解</b></span></div>
+</header>
+
+<main>
+<!-- ============ 棋盘求解 ============ -->
+<section class="view" id="view-chess" data-view="chess">
+  <p class="lead">选棋子，点格子摆放（再点一次清空），然后求解。</p>
+  <div class="pal" id="c-pal" role="group" aria-label="选择棋子"></div>
+  <div class="board">
+    <div class="coln" aria-hidden="true"><span></span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+    <div class="cgrid" id="c-grid" aria-busy="true"></div>
+  </div>
+  <div class="acts" id="c-acts">
+    <button class="btn" type="button" id="c-clear">清空</button>
+    <button class="btn pri" type="button" id="c-solve">求解</button>
+  </div>
+  <div class="player" id="c-play" hidden>
+    <button class="btn pv" type="button" id="c-prev" aria-label="上一步">‹</button>
+    <div class="stepnow" id="c-now"></div>
+    <button class="btn pri pv" type="button" id="c-next" aria-label="下一步">›</button>
+  </div>
+  <div class="card res">
+    <p class="msg" id="c-msg">摆好棋子后点“求解”。</p>
+    <div id="c-more" hidden>
+      <ol class="steps" id="c-steps"></ol>
+      <div class="acts"><button class="btn sm" type="button" id="c-reset">回到开局</button><button class="btn sm" type="button" id="c-edit">改棋盘</button></div>
+    </div>
+  </div>
+  <details class="rules"><summary>规则说明</summary>
+  <p>固定方块不能动；小山和方块塔只能上下左右移动，一推就滑到底，碰到其他棋子才停下。棋子停下后，看它四周挨着的棋子：小山挨着固定方块，那个方块消失；小山和方块塔挨在一起，两个都消失（不论谁在移动）；其他情况没有变化。目标是清空棋盘。坐标写作（行,列），从左上角数起。</p>
+  </details>
+</section>
+
+<!-- ============ 电话号码 ============ -->
+<section class="view" id="view-phone" data-view="phone" hidden>
+  <div class="card disp">
+    <div class="dlab">要拨的号码</div>
+    <div class="num" id="p-num">??????#</div>
+    <div class="dsub">按日期从早到晚拨，最后按 #</div>
+  </div>
+  <div class="days" id="p-days" role="tablist" aria-label="选择日期"></div>
+  <p class="lead" id="p-lead"></p>
+  <div id="p-tw">
+    <div class="items" id="p-items"></div>
+  </div>
+  <div class="acts"><button class="btn ghost" type="button" id="p-clr">全部清空</button></div>
+  <div class="modal" id="p-modal" hidden>
+    <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="p-mt" aria-describedby="p-mm">
+      <div class="sheet-h"><b id="p-mt">已经有一处不一样了</b></div>
+      <p class="mmsg" id="p-mm"></p>
+      <div class="acts"><button class="btn ghost" type="button" id="p-mno">不改了</button><button class="btn pri" type="button" id="p-myes">仍然要改</button></div>
+    </div>
+  </div>
+
+  <details class="rules"><summary>规则和各类异常的算法</summary>
+  <ul>
+  <li>首次进入的标准房间日历是 10 月 6 日；之后循环 6 个日期，每个房间只有一处和标准房间不同。</li>
+  <li>每个房间按这个顺序检查：引擎名字幕 → 电话响铃次数 → 墙上时钟 → 台灯 → 唱片价格 → 画作 → 录音机 → 规程文档 → 相框。</li>
+  <li>每处异常得出一个数字，多位数就各位相加，直到只剩一位（例：96→15→6，13→4）。</li>
+  <li>6 个数字按日期从早到晚拨出，最后按 #。</li>
+  <li>引擎字幕、响铃次数、台灯、时钟（只选时针，分针永远在 12）、规程文档都是点选；年份、价格等只写数字。和标准一样的项不用动，显示“没有变化”即可。</li>
+  <li>画作罗马数字：攻略那局标准是 XIII。没有画作时看录音机旁相框里的人数。</li>
+  <li>台灯闪摩斯电码：标准房间的台灯不闪；某天闪了就对照台上的表解读，选 1–9 或 0（-----）。</li>
+  <li>录音机年份：攻略那局标准 1926，变成 1927 得 7（取变化的那一位）。</li>
+  <li>墙上时钟：攻略那局标准 6 点，取从时针顺时针转到分针的角度再各位相加。8 点 = 120° → 3，9 点 = 90° → 9。</li>
+  <li>唱片价格：攻略那局标准 85 美分，例如 50 → 5。如果歌曲速度变慢了，是 33 转：3+3 = 6。</li>
+  <li>规程文档：标准房间一定是涂黑的；某天没涂黑时，点“没涂黑”，再填上露出来的编号，例如 42 → 6。</li>
+  <li>进门左侧的引擎名字幕 α β γ δ ε 对应 1–5；房间没别的异常时，电话响几声就是几。</li>
+  </ul>
+  </details>
+</section>
+
+<!-- ============ 庭院符号 ============ -->
+<section class="view" id="view-yard" data-view="yard" hidden>
+  <div class="ystick">
+    <div class="seg" id="y-seg" role="tablist" aria-label="步骤">
+      <button type="button" data-p="poem">① 诗句顺序</button><button type="button" data-p="map">② 符号对照</button>
+    </div>
+    <button class="btn big ghost" type="button" id="y-show" hidden>查看过桥顺序</button>
+  </div>
+
+  <div class="pane" id="y-pane-poem">
+    <p class="lead">按石碑诗里意象出现的顺序，依次点下面的字。点上面的格子可以从那一格开始改。</p>
+    <div class="slots" id="y-poem"></div>
+    <div class="keys" id="y-keys"></div>
+    <p class="note">同一个意象出现两次时，对照石碑上的英文，选最接近的那个词。</p>
+  </div>
+
+  <div class="pane" id="y-pane-map" hidden>
+    <p class="lead">点地图上的物体盆，选盆里代表的意象和它对应看到的符号。</p>
+    <div class="card ymap">
+      <div class="seg vseg" id="y-vseg" role="tablist" aria-label="地图视图"><button type="button" data-v="2">2D 平面</button><button type="button" data-v="3">3D 立体</button></div>
+      <div id="y-map"></div>
+      <div id="y-3d" hidden>
+        <canvas id="y-cv" class="y3d"></canvas>
+        <div class="v3bar"><span>左右拖动旋转 · 点盆或图形来选</span><button type="button" class="btn sm ghost" id="y-3top">俯视</button><button type="button" class="btn sm ghost" id="y-3reset">斜视</button></div>
+      </div>
+    </div>
+    <div class="card ed" id="y-ed"></div>
+    <p class="note">示意图，不按比例。虚线是高墙拱门，要抬头看拱门上面的图形；有些拱门两侧的图形可能不一样，箭头指向的是要看的那一面。诗句和摆放每局随机。</p>
+    <div class="acts"><button class="btn ghost" type="button" id="y-clr">清空地图</button></div>
+  </div>
+
+  <div class="modal" id="y-modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="y-mt">
+      <div class="sheet-h"><b id="y-mt">过桥顺序</b><button type="button" class="x" id="y-mx" aria-label="关闭">×</button></div>
+      <div id="y-order"></div>
+    </div>
+  </div>
+
+  <details class="rules"><summary>规则和路线</summary>
+  <ul>
+  <li>石碑上的诗有 7 个意象：金（奖杯）、木（树枝）、水（喷泉）、火（火焰）、土（花盆）、日（日晷）、月（月亮雕像），各对应庭院里的一个物体盆，每个物体盆对应一处图形（大多在拱门上，有一个在地上）。</li>
+  <li>诗里意象出现的顺序 = 过桥时踩符号的顺序。</li>
+  <li>桥上 7 行符号，每行都是同样 7 种图案，只是顺序和方向不同。每行踩“过桥顺序”里对应那一步的图案。</li>
+  <li>建议路线：正门进 → 石碑旁的盆 → 沿中间主路进后院（盆和三处符号）→ 回到中间路口看靠内墙的盆和符号 → 进左院找地上的符号和后院左边的盆 → 灯塔下的盆 → 过桥。</li>
+  </ul>
+  </details>
+</section>
+
+<!-- ============ 如厕礼仪 ============ -->
+<section class="view" id="view-toilet" data-view="toilet" hidden>
+  <p class="lead">门从左到右是 1–7。在门下面点“有人”或“施工”，答案门会亮起。再点一次取消。</p>
+  <div class="card room">
+    <div class="doors" id="t-doors"></div>
+  </div>
+  <div class="card ansl" id="t-ans"></div>
+  <div class="acts"><button class="btn" type="button" id="t-clr">清空所有门</button></div>
+  <details class="rules"><summary>规则说明</summary>
+  <ul>
+  <li>关键线索：和你一起进来的人要去上厕所，那个人在哪一格就标“有人”。</li>
+  <li>永远选离那个人最远的门。</li>
+  <li>有施工中的隔间先排除，再在剩下的门里选最远的。</li>
+  <li>有多个人时，选和所有人都隔开的门；有更远的就必须选更远的。这里按“离最近的那个人最远”来算。</li>
+  <li>如果有几扇门一样远，页面会都标出来，这时需要你自己判断。</li>
+  </ul>
+  </details>
+</section>
+
+<p class="boot" id="boot-status" role="status">正在准备谜题工具。若长时间没有反应，请退出后重新打开。</p>
+</main>
+
+<nav class="tabs" role="tablist" aria-label="选择谜题">
+  <button class="tab" role="tab" type="button" data-view="chess" aria-selected="true"><svg class="ti" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5" opacity=".45"/><rect x="2" y="11" width="7" height="7" rx="1.5" opacity=".45"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg>棋盘求解</button>
+  <button class="tab" role="tab" type="button" data-view="phone" aria-selected="false"><svg class="ti" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="5" width="17" height="10" rx="2.5"/><rect x="4" y="8.5" width="2" height="3" fill="#0e0d0c"/><rect x="7.5" y="8.5" width="2" height="3" fill="#0e0d0c"/><rect x="11" y="8.5" width="2" height="3" fill="#0e0d0c"/><rect x="14.5" y="8.5" width="2" height="3" fill="#0e0d0c"/></svg>电话号码</button>
+  <button class="tab" role="tab" type="button" data-view="yard" aria-selected="false"><svg class="ti" viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="4" r="2"/><circle cx="10" cy="4" r="2"/><circle cx="15" cy="4" r="2" opacity=".45"/><rect x="2" y="9" width="16" height="3" rx="1"/><rect x="2" y="14" width="16" height="3" rx="1" opacity=".45"/></svg>庭院符号</button>
+  <button class="tab" role="tab" type="button" data-view="toilet" aria-selected="false"><svg class="ti" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="3" width="4" height="15" rx="1" opacity=".45"/><rect x="8" y="2" width="4" height="16" rx="1"/><rect x="14.5" y="3" width="4" height="15" rx="1" opacity=".45"/></svg>如厕礼仪</button>
+</nav>
+
+<script defer src="./assets/store.js"></script>
+<script defer src="./assets/chess.js"></script>
+<script defer src="./assets/phone.js"></script>
+<script defer src="./assets/yard3d.js"></script>
+<script defer src="./assets/yard.js"></script>
+<script defer src="./assets/toilet.js"></script>
+<script defer src="./assets/app.js"></script>
+</body>
+</html>

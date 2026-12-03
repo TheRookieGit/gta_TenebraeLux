@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暗夜圣光如厕礼仪</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet, nocturnal, a little absurd — a lighthouse washroom
+IDEA: a row of seven stall doors seen straight on
+PICTURE: the seven doors, large, tapped to mark people and construction; the answer door glows
+COLOUR and TYPE: charcoal, bone-white doors, candle amber answer; Noto Serif SC titles
+LAYOUT: title, door row, answer line, round history, rules
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#121212);--ink:light-dark(#1b1a18,#ecebe6);--mute:light-dark(#66635c,#9a978f);
+--card:light-dark(#fff,#1c1b1a);--line:light-dark(#d6d3cc,#2e2c2a);--acc:#f0b54a;--panel:light-dark(#2c2a27,#0b0b0a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:880px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px) 48px}
+h1{font:600 clamp(26px,5vw,36px)/1.1 "Noto Serif SC",serif;margin:0 0 6px}
+h2{font:600 20px/1.2 "Noto Serif SC",serif;margin:24px 0 10px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.room{background:var(--panel);border-radius:16px;padding:18px 14px 14px;box-shadow:0 18px 40px -18px #000a}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tb{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #4a4743;background:transparent;color:#ecebe6;font:inherit;font-size:14px;cursor:pointer}
+.tb[aria-pressed=true]{background:var(--acc);color:#1b1408;border-color:var(--acc)}
+.doors{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1.2vw,10px)}
+.d{aspect-ratio:1/2.1;border:0;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#e9e6df,#c9c5bd);cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 8px;color:#2c2a27;font:600 clamp(16px,3.5vw,24px) "Noto Serif SC",serif;transition:transform .12s}
+.d::after{content:"";position:absolute;right:14%;top:52%;width:clamp(4px,1vw,7px);height:clamp(4px,1vw,7px);border-radius:50%;background:#8a867e}
+.d .ic{position:absolute;top:18%;left:0;right:0;text-align:center;font-size:clamp(11px,2.4vw,15px);font-family:"Noto Sans SC";font-weight:500}
+.d.p{background:linear-gradient(180deg,#6d6a65,#55524d);color:#ecebe6}
+.d.x{background:repeating-linear-gradient(45deg,#d9a33a 0 10px,#2c2a27 10px 20px);color:#fff;text-shadow:0 1px 3px #000}
+.d.ans{box-shadow:0 0 0 3px var(--acc),0 0 26px var(--acc);transform:translateY(-4px)}
+.d.tie{box-shadow:0 0 0 2px var(--acc)}
+.d:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.ansl{color:#ecebe6;margin:14px 2px 0;font-size:17px}.ansl b{color:var(--acc);font:600 26px "Noto Serif SC",serif;margin:0 4px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px "Noto Sans SC",sans-serif;cursor:pointer;padding:0 14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1b1408}
+.btn:focus-visible,.tb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hist{display:flex;gap:8px;flex-wrap:wrap}
+.h{min-width:64px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);text-align:center;font-size:13px;color:var(--mute)}
+.h b{display:block;font:600 22px "Noto Serif SC",serif;color:var(--ink)}
+.ref{font-size:14px;color:var(--mute)}
+.rules{margin-top:22px;font-size:14px;color:var(--mute)}.rules summary{cursor:pointer;color:var(--ink)}.rules li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>暗夜圣光 · 如厕礼仪</h1>
+<p class="sub">门从左到右是 1–7。选“有人”或“施工中”再点门标出来，答案门会亮起。每轮选完点“记下这轮”，再进下一轮。</p>
+
+<div class="room">
+  <div class="tools" id="tools"></div>
+  <div class="doors" id="doors"></div>
+  <p class="ansl" id="ans"></p>
+</div>
+<div class="bar"><button class="btn pri" id="rec">记下这轮，进下一轮</button><button class="btn" id="clr">清空门</button></div>
+
+<h2>已走的轮次</h2>
+<div class="hist" id="hist"></div>
+<div class="bar"><button class="btn" id="undo">撤销上一轮</button><button class="btn" id="hclr">清空记录</button></div>
+<p class="ref">攻略作者那一局的答案是 7-1-4-7-6-2-1，作者不确定布局是否随机，以你自己看到的为准。</p>
+
+<details class="rules"><summary>规则（按攻略整理）</summary>
+<ul>
+<li>关键线索：和你一起进来的人要去上厕所，那个人在哪一格就标“有人”。</li>
+<li>永远选离那个人最远的门。</li>
+<li>有施工中的隔间先排除，再在剩下的门里选最远的。</li>
+<li>有多个人时，选和所有人都隔开的门；有更远的就必须选更远的。这里按“离最近的那个人最远”来算。</li>
+<li>如果有几扇门一样远，页面会都标出来，这时需要你自己判断。</li>
+</ul>
+</details>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let st;try{st=JSON.parse(localStorage.getItem('ayst'))}catch(e){}
+if(!st)st={doors:[0,0,0,0,0,0,1],hist:[]};
+let tool=1;
+const save=()=>{try{localStorage.setItem('ayst',JSON.stringify(st))}catch(e){}};
+const TL=[[1,'有人'],[2,'施工中'],[0,'清空这扇门']];
+function best(){
+  const ppl=st.doors.map((v,i)=>v===1?i:-1).filter(i=>i>=0);
+  const free=st.doors.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+  if(!ppl.length||!free.length)return {list:[],d:0};
+  let bd=-1,list=[];
+  free.forEach(i=>{const d=Math.min(...ppl.map(p=>Math.abs(p-i)));if(d>bd){bd=d;list=[i]}else if(d===bd)list.push(i)});
+  return {list,d:bd};
+}
+function render(){
+  $('tools').innerHTML=TL.map(([v,n])=>`<button class="tb" data-t="${v}" aria-pressed="${tool===v}">${n}</button>`).join('');
+  const b=best(),one=b.list.length===1;
+  $('doors').innerHTML=st.doors.map((v,i)=>{const isA=b.list.includes(i);
+    return `<button class="d${v===1?' p':v===2?' x':''}${isA?(one?' ans':' tie'):''}" data-i="${i}" aria-label="${i+1}号门 ${v===1?'有人':v===2?'施工中':'空'}"><span class="ic">${v===1?'有人':v===2?'施工':''}</span>${i+1}</button>`}).join('');
+  $('ans').innerHTML=!st.doors.includes(1)?'先标出那个人在哪扇门。':!b.list.length?'没有可选的空门。':one?`选<b>${b.list[0]+1}</b>号门（离人 ${b.d} 格）`:`<b>${b.list.map(i=>i+1).join(' / ')}</b>一样远（离人 ${b.d} 格），需要你判断`;
+  $('hist').innerHTML=st.hist.length?st.hist.map((n,i)=>`<div class="h">第 ${i+1} 轮<b>${n}</b></div>`).join(''):'<span class="ref">还没有记录。</span>';
+  save();
+}
+$('tools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tool=+b.dataset.t;render()}});
+$('doors').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;st.doors[i]=st.doors[i]===tool?0:tool;render()});
+$('rec').onclick=()=>{const b=best();if(!b.list.length)return;st.hist.push(b.list.map(i=>i+1).join('/'));st.doors=[0,0,0,0,0,0,0];render()};
+$('clr').onclick=()=>{st.doors=[0,0,0,0,0,0,0];render()};
+$('undo').onclick=()=>{st.hist.pop();render()};
+$('hclr').onclick=()=>{st.hist=[];render()};
+render();
+}
+</script>
+</body>
+</html>

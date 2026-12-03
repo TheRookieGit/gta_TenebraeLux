@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暗夜圣光庭院符号</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet, nocturnal — moss, stone and lamplight
+IDEA: a stone tablet listing seven imagery glyphs, and the bridge of seven rows
+PICTURE: the bridge — seven rows lit in order with three lamps above
+COLOUR and TYPE: charcoal stone, bone white, candle amber; Noto Serif SC titles
+LAYOUT: title, bridge path on top, poem order picker, mapping table, rules
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#121212);--ink:light-dark(#1b1a18,#ecebe6);--mute:light-dark(#66635c,#9a978f);
+--card:light-dark(#fff,#1c1b1a);--line:light-dark(#d6d3cc,#2e2c2a);--acc:#f0b54a;--panel:light-dark(#2c2a27,#0b0b0a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px) 48px}
+h1{font:600 clamp(26px,5vw,36px)/1.1 "Noto Serif SC",serif;margin:0 0 6px}
+h2{font:600 20px/1.2 "Noto Serif SC",serif;margin:26px 0 10px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.bridge{background:var(--panel);border-radius:16px;padding:18px;color:#ecebe6;box-shadow:0 18px 40px -18px #000a}
+.lamps{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:14px;color:#bdb9b1;flex-wrap:wrap}
+.lamp{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe2a0,var(--acc) 55%,#8a5a12);box-shadow:0 0 14px var(--acc)}
+.lamp.off{background:#3a3835;box-shadow:none}
+.rows{display:grid;gap:6px}
+.r{display:grid;grid-template-columns:52px 46px minmax(0,1fr) auto;gap:10px;align-items:center;background:#ffffff0d;border-radius:10px;padding:8px 10px;border:2px solid transparent}
+.r.now{border-color:var(--acc);background:#f0b54a1f}
+.r.done{opacity:.45}
+.r .i{font-size:13px;color:#9a978f}
+.r .el{font:600 24px "Noto Serif SC",serif;color:var(--acc)}
+.r .sy{font-size:17px}.r .sy small{display:block;font-size:12px;color:#9a978f}
+.r .ac{display:flex;gap:6px}
+.r button{min-height:40px;min-width:44px;border-radius:8px;border:1px solid #4a4743;background:transparent;color:#ecebe6;font:inherit;font-size:14px;cursor:pointer}
+.bbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px "Noto Sans SC",sans-serif;cursor:pointer;padding:0 14px}
+.bridge .btn{background:transparent;color:#ecebe6;border-color:#4a4743}
+.poem{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.slot{width:48px;height:48px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font:600 22px "Noto Serif SC",serif;background:var(--card);cursor:pointer}
+.slot.f{border-style:solid;border-color:var(--acc)}
+.keys{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.k{min-width:52px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 22px "Noto Serif SC",serif;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.e{font:600 22px "Noto Serif SC",serif;width:52px;text-align:center}
+select,input{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:light-dark(#faf9f7,#232220);color:var(--ink);padding:0 10px;width:100%}
+button:focus-visible,select:focus-visible,input:focus-visible,.slot:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.warn{color:#d9822b}
+.rules{margin-top:22px;font-size:14px;color:var(--mute)}.rules summary{cursor:pointer;color:var(--ink)}.rules li{margin:4px 0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px 10px;padding:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td.e{grid-row:span 3}.r{grid-template-columns:40px 36px minmax(0,1fr)}.r .ac{grid-column:1/-1;justify-content:flex-end}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>暗夜圣光 · 庭院符号</h1>
+<p class="sub">① 按诗里意象出现的顺序点下面的字；② 在表格里填每个意象对应的物体盆和看到的符号；③ 过桥时照着桥上的 7 行踩。</p>
+
+<div class="bridge">
+  <div class="lamps"><span>剩余的灯</span><span class="lamp" data-l></span><span class="lamp" data-l></span><span class="lamp" data-l></span><span id="lmsg"></span></div>
+  <div class="rows" id="rows"></div>
+  <div class="bbar"><button class="btn" id="restart">重新过桥</button></div>
+</div>
+
+<h2>诗里的意象顺序</h2>
+<div class="poem" id="poem"></div>
+<div class="keys" id="keys"></div>
+<p class="note">点空格可以从那一格开始改。诗里同一个意象出现两次时，对照石碑上的英文，选最接近的那个词。</p>
+
+<h2>意象 → 物体盆 → 符号</h2>
+<table class="stack"><thead><tr><th>意象</th><th>物体盆在哪</th><th>符号在哪</th><th>看到的符号</th></tr></thead><tbody id="map"></tbody></table>
+<p class="note">攻略说物体和符号的位置对应每局固定，但诗和摆放每局随机；表里预填的是攻略示例，按你游戏里看到的改。</p>
+<div class="bbar"><button class="btn" id="def">填回攻略示例</button><button class="btn" id="clr">全部清空</button></div>
+
+<details class="rules"><summary>规则和路线（按攻略整理）</summary>
+<ul>
+<li>石碑上的诗有 7 个意象：金、木、水、火、土、日、月，各指向庭院里的一个物体盆，每个物体盆对应墙上一处符号。</li>
+<li>诗里意象出现的顺序 = 过桥时踩符号的顺序。</li>
+<li>桥上 7 行符号，最多错 3 次，每错一次熄一盏灯；某行踩错就不用再管这行，直接去下一行踩下一个符号。</li>
+<li>路线：正门进 → 石碑旁物体盆 → 中间主路看左右院子 → 后院（物体盆 + 墙上三个符号）→ 回中间路口看靠左墙内物体盆和符号 → 进左侧院子找地上符号和后院左边物体盆 → 灯塔下物体盆 → 过桥。</li>
+<li>攻略“灯塔下”段落里有一处写成了“左外墙外”，和对应表不一致，这里按对应表（左外墙内）。</li>
+</ul>
+</details>
+</div>
+
+<script>
+{
+const EL=['金','木','水','火','土','日','月'];
+const BASIN={'右墙外':'右边墙','后院左边':'地上','石碑旁':'中间墙背面','灯塔下':'左外墙内','后院':'中间墙正面','左墙内院子里':'左外墙外','靠左墙内':'左边墙'};
+const DEF={poem:['木','金','土','月','火','水','日'],map:{木:{b:'灯塔下',s:'元宝'},金:{b:'后院',s:'只'},土:{b:'后院左边',s:'稍息'},月:{b:'靠左墙内',s:'花盆'},火:{b:'右墙外',s:'眼睛'},水:{b:'石碑旁',s:'楼梯'},日:{b:'左墙内院子里',s:'圆'}}};
+let st;try{st=JSON.parse(localStorage.getItem('aycs'))}catch(e){}
+if(!st)st={...JSON.parse(JSON.stringify(DEF)),pos:0,miss:0,res:[]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem('aycs',JSON.stringify(st))}catch(e){}};
+let cursor=st.poem.length;
+
+function rows(){
+  let h='';
+  for(let i=0;i<7;i++){const e=st.poem[i],m=e?st.map[e]:null;
+    const cls=i===st.pos&&st.miss<3?'now':i<st.pos?'done':'';
+    const r=st.res[i];
+    h+=`<div class="r ${cls}"><span class="i">第 ${i+1} 行</span><span class="el">${e||'?'}</span>
+    <span class="sy">${m&&m.s?esc(m.s):'<span style="color:#9a978f">还没填符号</span>'}<small>${m&&m.b?esc(BASIN[m.b])+(r?(r==='ok'?' · 踩对了':' · 踩错了'):''):''}</small></span>
+    <span class="ac">${i===st.pos&&st.miss<3?'<button data-a="ok">踩对</button><button data-a="no">踩错</button>':''}</span></div>`}
+  $('rows').innerHTML=h;
+  document.querySelectorAll('.lamp').forEach((l,i)=>l.classList.toggle('off',i>=3-st.miss));
+  $('lmsg').textContent=st.miss>=3?'灯全灭了，重新过桥':st.pos>=7?'过桥完成':'';
+}
+function poem(){
+  $('poem').innerHTML=Array.from({length:7},(_,i)=>`<button class="slot${st.poem[i]?' f':''}" data-s="${i}" aria-label="第${i+1}个意象">${st.poem[i]||''}</button>`).join('')+`<button class="btn" id="pclr">清空顺序</button>`;
+  $('keys').innerHTML=EL.map(e=>`<button class="k" data-e="${e}">${e}</button>`).join('')+`<button class="btn" id="pbk">⌫ 退一格</button>`;
+  $('pclr').onclick=()=>{st.poem=[];cursor=0;all()};
+  $('pbk').onclick=()=>{cursor=Math.max(0,Math.min(cursor,st.poem.length)-1);st.poem.length=cursor;all()};
+}
+function map(){
+  const used={};EL.forEach(e=>{const b=st.map[e]?.b;if(b)used[b]=(used[b]||0)+1});
+  $('map').innerHTML=EL.map(e=>{const m=st.map[e]||{b:'',s:''};
+    return `<tr data-e="${e}"><td class="e">${e}</td>
+    <td data-l="物体盆"><select data-k="b"><option value="">选位置</option>${Object.keys(BASIN).map(b=>`<option ${m.b===b?'selected':''}>${b}</option>`).join('')}</select>${m.b&&used[m.b]>1?'<span class="note warn">这个物体盆选重复了</span>':''}</td>
+    <td data-l="符号位置">${m.b?esc(BASIN[m.b]):'—'}</td>
+    <td data-l="看到的符号"><input data-k="s" placeholder="如 元宝" value="${esc(m.s)}"></td></tr>`}).join('');
+}
+function all(){rows();poem();map();save()}
+
+$('keys').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;if(cursor>=7)return;st.poem[cursor]=b.dataset.e;cursor++;st.poem.length=Math.max(st.poem.length,cursor);all()});
+$('poem').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;cursor=+b.dataset.s;st.poem.length=cursor;all()});
+$('map').addEventListener('change',e=>{const tr=e.target.closest('tr');if(!tr||e.target.dataset.k!=='b')return;const el=tr.dataset.e;st.map[el]={...(st.map[el]||{}),b:e.target.value};all()});
+$('map').addEventListener('input',e=>{const tr=e.target.closest('tr');if(!tr||e.target.dataset.k!=='s')return;const el=tr.dataset.e;st.map[el]={...(st.map[el]||{}),s:e.target.value};rows();save()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;st.res[st.pos]=b.dataset.a;if(b.dataset.a==='no')st.miss++;st.pos++;rows();save()});
+$('restart').onclick=()=>{st.pos=0;st.miss=0;st.res=[];rows();save()};
+$('def').onclick=()=>{st={...JSON.parse(JSON.stringify(DEF)),pos:0,miss:0,res:[]};cursor=7;all()};
+$('clr').onclick=()=>{st={poem:[],map:{},pos:0,miss:0,res:[]};cursor=0;all()};
+all();
+}
+</script>
+</body>
+</html>
